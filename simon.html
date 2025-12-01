@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Easy Simon Says Game</title>
+    <style>
+        body { text-align: center; font-family: Arial; margin-top: 30px; }
+
+        .btn {
+            width: 100px;
+            height: 100px;
+            margin: 10px;
+            border-radius: 10px;
+            display: inline-block;
+            opacity: 0.7;
+            cursor: pointer;
+        }
+        #red { background: red; }
+        #blue { background: blue; }
+        #green { background: green; }
+        #yellow { background: yellow; }
+
+        .flash { opacity: 1 !important; }
+        
+        #start-btn {
+            padding: 10px 20px;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Simon Says (Easy Version)</h1>
+<h2 id="status">Press Start to Play</h2>
+<h2 id="score">Score: 0</h2>
+
+<div id="game">
+    <div id="red" class="btn"></div>
+    <div id="blue" class="btn"></div>
+    <div id="green" class="btn"></div>
+    <div id="yellow" class="btn"></div>
+</div>
+
+<button id="start-btn">Start Game</button>
+
+<script>
+const buttons = ["red", "blue", "green", "yellow"];
+let gamePattern = [];
+let userPattern = [];
+let started = false;
+let score = 0;
+
+// Flash effect
+function flash(color) {
+    const btn = document.getElementById(color);
+    btn.classList.add("flash");
+    setTimeout(() => btn.classList.remove("flash"), 300);
+}
+
+// Next sequence
+function nextSequence() {
+    userPattern = [];
+    let randomColor = buttons[Math.floor(Math.random() * 4)];
+    gamePattern.push(randomColor);
+
+    flash(randomColor);
+    document.getElementById("status").textContent = "Repeat the pattern";
+}
+
+// Handle clicks
+document.querySelectorAll(".btn").forEach(btn => {
+    btn.addEventListener("click", function () {
+        if (!started) return;
+
+        const color = this.id;
+        userPattern.push(color);
+        flash(color);
+
+        checkAnswer(userPattern.length - 1);
+    });
+});
+
+// Check answer
+function checkAnswer(index) {
+    if (userPattern[index] === gamePattern[index]) {
+
+        // Level completed → Increase score
+        if (userPattern.length === gamePattern.length) {
+            score++;
+            document.getElementById("score").textContent = "Score: " + score;
+
+            setTimeout(() => nextSequence(), 800);
+        }
+
+    } else {
+        document.getElementById("status").textContent = " Wrong Pattern! Game Over.";
+        started = false;
+        gamePattern = [];
+        userPattern = [];
+        score = 0;
+        document.getElementById("score").textContent = "Score: 0";
+    }
+}
+
+// Start game
+document.getElementById("start-btn").addEventListener("click", () => {
+    if (!started) {
+        started = true;
+        gamePattern = [];
+        userPattern = [];
+        score = 0;
+
+        document.getElementById("status").textContent = "Watch carefully...";
+        document.getElementById("score").textContent = "Score: 0";
+
+        setTimeout(() => nextSequence(), 500);
+    }
+});
+</script>
+
+</body>
+</html>
